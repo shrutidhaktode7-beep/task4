@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Currency Converter</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+
+        .converter {
+            width: 350px;
+            margin: 80px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e7e34;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="converter">
+    <h2>Currency Converter</h2>
+
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <select id="fromCurrency">
+        <option value="USD">USD - Dollar</option>
+        <option value="INR">INR - Rupee</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="GBP">GBP - Pound</option>
+        <option value="JPY">JPY - Yen</option>
+    </select>
+
+    <select id="toCurrency">
+        <option value="INR">INR - Rupee</option>
+        <option value="USD">USD - Dollar</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="GBP">GBP - Pound</option>
+        <option value="JPY">JPY - Yen</option>
+    </select>
+
+    <button onclick="convertCurrency()">Convert</button>
+
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+    async function convertCurrency() {
+        let amount = document.getElementById("amount").value;
+        let from = document.getElementById("fromCurrency").value;
+        let to = document.getElementById("toCurrency").value;
+
+        if (amount <= 0) {
+            document.getElementById("output").innerText = "Enter valid amount";
+            return;
+        }
+
+        let url = `https://api.exchangerate-api.com/v4/latest/${from}`;
+
+        try {
+            let response = await fetch(url);
+            let data = await response.json();
+
+            let rate = data.rates[to];
+            let convertedAmount = amount * rate;
+
+            document.getElementById("output").innerText =
+                amount + " " + from + " = " +
+                convertedAmount.toFixed(2) + " " + to;
+
+        } catch (error) {
+            document.getElementById("output").innerText = "Error fetching rates";
+        }
+    }
+</script>
+
+</body>
+</html>
